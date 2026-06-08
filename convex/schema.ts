@@ -113,6 +113,35 @@ export default defineSchema({
     .index('by_status_createdAt', ['status', 'createdAt'])
     .index('by_sessionId_createdAt', ['sessionId', 'createdAt']),
 
+  devlogPosts: defineTable({
+    slug: v.string(),
+    title: v.string(),
+    subtitle: v.string(),
+    summary: v.string(),
+    publishedAt: v.string(),
+    readingTime: v.string(),
+    status: v.union(v.literal('draft'), v.literal('published')),
+    confidence: v.union(
+      v.literal('experimental'),
+      v.literal('emerging'),
+      v.literal('validated'),
+    ),
+    themes: v.array(v.string()),
+    sourceAadrs: v.array(v.string()),
+    body: v.array(
+      v.object({
+        heading: v.string(),
+        paragraphs: v.array(v.string()),
+      }),
+    ),
+    order: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_status_order', ['status', 'order'])
+    .index('by_order', ['order'])
+    .index('by_slug', ['slug']),
+
   adminSessions: defineTable({
     tokenHash: v.string(),
     ownerEmail: v.string(),

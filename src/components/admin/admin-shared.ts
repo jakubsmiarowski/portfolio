@@ -2,6 +2,7 @@ import type { Doc } from 'convex/_generated/dataModel'
 
 export type AdminTab =
   | 'projects'
+  | 'devlog'
   | 'testimonials'
   | 'messages'
   | 'analytics'
@@ -42,6 +43,60 @@ export type TestimonialFormState = {
   avatarUrl: string
   quote: string
   isPublished: boolean
+}
+
+export type DevlogBodySectionForm = {
+  heading: string
+  paragraphsText: string
+}
+
+export type DevlogFormState = {
+  slug: string
+  title: string
+  subtitle: string
+  summary: string
+  publishedAt: string
+  readingTime: string
+  status: 'draft' | 'published'
+  confidence: 'experimental' | 'emerging' | 'validated'
+  themes: string
+  sourceAadrs: string
+  body: DevlogBodySectionForm[]
+}
+
+export function createEmptyDevlogForm(): DevlogFormState {
+  return {
+    slug: '',
+    title: '',
+    subtitle: '',
+    summary: '',
+    publishedAt: new Date().toISOString().slice(0, 10),
+    readingTime: '4 min read',
+    status: 'draft',
+    confidence: 'emerging',
+    themes: '',
+    sourceAadrs: '',
+    body: [{ heading: '', paragraphsText: '' }],
+  }
+}
+
+export function cloneDevlogForm(form: DevlogFormState): DevlogFormState {
+  return {
+    ...form,
+    body: form.body.map((section) => ({ ...section })),
+  }
+}
+
+export function parseDevlogBodySections(body: DevlogBodySectionForm[]) {
+  return body
+    .map((section) => ({
+      heading: section.heading.trim(),
+      paragraphs: section.paragraphsText
+        .split(/\n\s*\n/g)
+        .map((paragraph) => paragraph.trim())
+        .filter(Boolean),
+    }))
+    .filter((section) => section.heading && section.paragraphs.length > 0)
 }
 
 export type WidgetFormState = {

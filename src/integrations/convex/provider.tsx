@@ -1,13 +1,14 @@
 import { ConvexProvider } from 'convex/react'
 import { ConvexQueryClient } from '@convex-dev/react-query'
 
+import { getPublicConvexUrl } from '@/lib/convex-config'
+
 let convexQueryClient: ConvexQueryClient | null = null
 
 function getConvexQueryClient() {
   if (!convexQueryClient) {
-    const CONVEX_URL = import.meta.env.VITE_CONVEX_URL
+    const CONVEX_URL = getPublicConvexUrl()
     if (!CONVEX_URL) {
-      console.error('missing envar CONVEX_URL')
       return null
     }
     convexQueryClient = new ConvexQueryClient(CONVEX_URL)

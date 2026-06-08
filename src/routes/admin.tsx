@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Loader2, LogOut } from 'lucide-react'
 
 import { AdminAnalyticsTab } from '@/components/admin/admin-analytics-tab'
+import { AdminDevlogTab } from '@/components/admin/admin-devlog-tab'
 import { AdminMessagesTab } from '@/components/admin/admin-messages-tab'
 import { AdminProjectsTab } from '@/components/admin/admin-projects-tab'
 import { AdminTabNavigation } from '@/components/admin/admin-tab-navigation'
@@ -15,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { issueAdminToken, revokeAdminToken } from '@/lib/admin-session'
 import { authClient } from '@/lib/auth-client'
+import { isPublicConvexConfigured } from '@/lib/convex-config'
 import { buildNoIndexMeta } from '@/lib/seo'
 
 export const Route = createFileRoute('/admin')({
@@ -46,6 +48,25 @@ function getAccessErrorMessage(
 }
 
 function AdminPage() {
+  if (!isPublicConvexConfigured()) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-background px-5">
+        <section className="w-full max-w-md rounded-2xl border bg-card p-6 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Panel admin niedostępny lokalnie
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Ustaw `VITE_CONVEX_URL` albo `CONVEX_URL`, żeby używać panelu admin
+            i realtime widgetów Convex.
+          </p>
+          <Button variant="outline" className="mt-6 w-full" asChild>
+            <Link to="/">Wróć na stronę</Link>
+          </Button>
+        </section>
+      </main>
+    )
+  }
+
   const { data: sessionData, isPending: isSessionPending } = authClient.useSession()
   const sessionEmail = useMemo(() => {
     const email = sessionData?.user?.email
@@ -260,6 +281,13 @@ function AdminPage() {
 
         {activeTab === 'projects' ? (
           <AdminProjectsTab
+            adminToken={adminToken}
+            onGlobalMessage={setGlobalMessage}
+          />
+        ) : null}
+
+        {activeTab === 'devlog' ? (
+          <AdminDevlogTab
             adminToken={adminToken}
             onGlobalMessage={setGlobalMessage}
           />

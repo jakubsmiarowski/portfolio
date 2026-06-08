@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SRouteImport } from './routes/s'
+import { Route as DevlogRouteImport } from './routes/devlog'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DevlogIndexRouteImport } from './routes/devlog.index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
+import { Route as DevlogSlugRouteImport } from './routes/devlog.$slug'
 import { Route as ApiSpotifyNowPlayingRouteImport } from './routes/api/spotify-now-playing'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -27,6 +30,11 @@ const SRoute = SRouteImport.update({
   path: '/s',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevlogRoute = DevlogRouteImport.update({
+  id: '/devlog',
+  path: '/devlog',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -37,10 +45,20 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevlogIndexRoute = DevlogIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DevlogRoute,
+} as any)
 const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
   id: '/projects/$slug',
   path: '/projects/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DevlogSlugRoute = DevlogSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => DevlogRoute,
 } as any)
 const ApiSpotifyNowPlayingRoute = ApiSpotifyNowPlayingRouteImport.update({
   id: '/api/spotify-now-playing',
@@ -56,10 +74,13 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/devlog': typeof DevlogRouteWithChildren
   '/s': typeof SRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/spotify-now-playing': typeof ApiSpotifyNowPlayingRoute
+  '/devlog/$slug': typeof DevlogSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/devlog/': typeof DevlogIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
@@ -68,17 +89,22 @@ export interface FileRoutesByTo {
   '/s': typeof SRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/spotify-now-playing': typeof ApiSpotifyNowPlayingRoute
+  '/devlog/$slug': typeof DevlogSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/devlog': typeof DevlogIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/devlog': typeof DevlogRouteWithChildren
   '/s': typeof SRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/spotify-now-playing': typeof ApiSpotifyNowPlayingRoute
+  '/devlog/$slug': typeof DevlogSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/devlog/': typeof DevlogIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
@@ -86,10 +112,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/devlog'
     | '/s'
     | '/sitemap.xml'
     | '/api/spotify-now-playing'
+    | '/devlog/$slug'
     | '/projects/$slug'
+    | '/devlog/'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -98,22 +127,28 @@ export interface FileRouteTypes {
     | '/s'
     | '/sitemap.xml'
     | '/api/spotify-now-playing'
+    | '/devlog/$slug'
     | '/projects/$slug'
+    | '/devlog'
     | '/api/auth/$'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/devlog'
     | '/s'
     | '/sitemap.xml'
     | '/api/spotify-now-playing'
+    | '/devlog/$slug'
     | '/projects/$slug'
+    | '/devlog/'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  DevlogRoute: typeof DevlogRouteWithChildren
   SRoute: typeof SRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiSpotifyNowPlayingRoute: typeof ApiSpotifyNowPlayingRoute
@@ -137,6 +172,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/devlog': {
+      id: '/devlog'
+      path: '/devlog'
+      fullPath: '/devlog'
+      preLoaderRoute: typeof DevlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -151,12 +193,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/devlog/': {
+      id: '/devlog/'
+      path: '/'
+      fullPath: '/devlog/'
+      preLoaderRoute: typeof DevlogIndexRouteImport
+      parentRoute: typeof DevlogRoute
+    }
     '/projects/$slug': {
       id: '/projects/$slug'
       path: '/projects/$slug'
       fullPath: '/projects/$slug'
       preLoaderRoute: typeof ProjectsSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/devlog/$slug': {
+      id: '/devlog/$slug'
+      path: '/$slug'
+      fullPath: '/devlog/$slug'
+      preLoaderRoute: typeof DevlogSlugRouteImport
+      parentRoute: typeof DevlogRoute
     }
     '/api/spotify-now-playing': {
       id: '/api/spotify-now-playing'
@@ -175,9 +231,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DevlogRouteChildren {
+  DevlogSlugRoute: typeof DevlogSlugRoute
+  DevlogIndexRoute: typeof DevlogIndexRoute
+}
+
+const DevlogRouteChildren: DevlogRouteChildren = {
+  DevlogSlugRoute: DevlogSlugRoute,
+  DevlogIndexRoute: DevlogIndexRoute,
+}
+
+const DevlogRouteWithChildren =
+  DevlogRoute._addFileChildren(DevlogRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  DevlogRoute: DevlogRouteWithChildren,
   SRoute: SRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiSpotifyNowPlayingRoute: ApiSpotifyNowPlayingRoute,

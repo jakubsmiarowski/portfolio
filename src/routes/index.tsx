@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import type { Doc } from '../../convex/_generated/dataModel'
 import type { ProjectShowcaseItem } from '@/components/project-showcase'
 import { LandingContactSection } from '@/components/landing/landing-contact-section'
+import { LandingDevlogSection } from '@/components/landing/landing-devlog-section'
 import { LandingFooterSection } from '@/components/landing/landing-footer-section'
 import { LandingHeroSection } from '@/components/landing/landing-hero-section'
 import { LandingProjectsSection } from '@/components/landing/landing-projects-section'
@@ -57,7 +58,7 @@ const CV_DOWNLOAD_PATH = '/Jakub_Smiarowski_CV.pdf'
 const CV_DOWNLOAD_FILE_NAME = 'Jakub_Smiarowski_CV.pdf'
 
 function PortfolioPage() {
-  const { projects, testimonials, siteSettings } = Route.useLoaderData()
+  const { projects, testimonials, devlogPosts, siteSettings } = Route.useLoaderData()
   const { trackEvent } = useAnalytics()
 
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0)
@@ -228,6 +229,16 @@ function PortfolioPage() {
         <Separator className="my-14" />
 
         <LandingProjectsSection projects={showcaseProjects} />
+
+        {devlogPosts.length > 0 ? (
+          <>
+            <Separator className="my-14" />
+
+            <LandingDevlogSection posts={devlogPosts} />
+
+            <Separator className="my-14" />
+          </>
+        ) : null}
 
         <LandingTestimonialsSection
           testimonials={testimonials}

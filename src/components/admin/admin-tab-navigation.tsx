@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  BookOpenText,
   Inbox,
   LayoutTemplate,
   MessageCircle,
@@ -21,6 +22,7 @@ const tabs: Array<{
   icon: typeof LayoutTemplate
 }> = [
   { id: 'projects', label: 'Projects', icon: LayoutTemplate },
+  { id: 'devlog', label: 'Devlog', icon: BookOpenText },
   { id: 'testimonials', label: 'Testimonials', icon: MessageCircle },
   { id: 'messages', label: 'Messages', icon: Inbox },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
