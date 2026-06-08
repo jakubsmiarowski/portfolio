@@ -4,7 +4,9 @@ import { api } from '../../convex/_generated/api'
 import {
   createPublicConvexClient,
   fetchPublishedProjects,
+  fetchPublishedDevlogPosts,
 } from '@/lib/public-content'
+import { isPublicConvexConfigured } from '@/lib/convex-config'
 import { absoluteUrl } from '@/lib/seo'
 
 function escapeXml(value: string) {
@@ -20,25 +22,45 @@ export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
       GET: async () => {
-        const client = createPublicConvexClient()
-        const [projects, siteSettings] = await Promise.all([
-          fetchPublishedProjects(client),
-          client.query(api.siteSettings.getPublic, {}),
-        ])
+        const client = isPublicConvexConfigured()
+          ? createPublicConvexClient()
+          : null
+        const [projects, devlogPosts, siteSettings] = client
+          ? await Promise.all([
+              fetchPublishedProjects(client),
+              fetchPublishedDevlogPosts(client),
+              client.query(api.siteSettings.getPublic, {}),
+            ])
+          : [
+              [],
+              [],
+              {
+                updatedAt: Date.now(),
+              },
+            ]
 
         const homepageUpdatedAt = Math.max(
           siteSettings.updatedAt,
           ...projects.map((project) => project.updatedAt),
         )
-
         const urls = [
           {
             loc: absoluteUrl('/'),
             lastmod: new Date(homepageUpdatedAt).toISOString(),
           },
+          {
+            loc: absoluteUrl('/devlog'),
+            lastmod: new Date(
+              devlogPosts[0]?.publishedAt ?? homepageUpdatedAt,
+            ).toISOString(),
+          },
           ...projects.map((project) => ({
             loc: absoluteUrl(`/projects/${project.slug}`),
             lastmod: new Date(project.updatedAt).toISOString(),
+          })),
+          ...devlogPosts.map((post) => ({
+            loc: absoluteUrl(`/devlog/${post.slug}`),
+            lastmod: new Date(post.publishedAt).toISOString(),
           })),
         ]
 

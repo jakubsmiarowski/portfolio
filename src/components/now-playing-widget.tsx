@@ -4,6 +4,7 @@ import { ExternalLink, Music2 } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import { useAnalytics } from '@/lib/analytics'
+import { isPublicConvexConfigured } from '@/lib/convex-config'
 
 type NowPlayingStatus = 'playing' | 'idle' | 'unavailable'
 
@@ -203,6 +204,56 @@ function getGenreVariantClass(track: NowPlayingTrack | null) {
 }
 
 export function NowPlayingWidget() {
+  if (!isPublicConvexConfigured()) {
+    return <NowPlayingUnavailableWidget />
+  }
+
+  return <NowPlayingLiveWidget />
+}
+
+function NowPlayingUnavailableWidget() {
+  const payload = FALLBACK_PAYLOAD
+  const trackTitle = 'Spotify unavailable'
+  const genreVariantClass = GENRE_VARIANT_CLASSES.default
+
+  return (
+    <div
+      className={`now-playing-widget ${genreVariantClass} w-full rounded-xl border px-3 py-2.5`}
+      aria-live="polite"
+      data-genre=""
+    >
+      <div className="relative flex items-center gap-3 w-full">
+        <div className="now-playing-widget__cover" aria-hidden>
+          <span className="grid h-full w-full place-items-center bg-muted text-muted-foreground">
+            <Music2 className="h-4 w-4" />
+          </span>
+        </div>
+
+        <div className="min-w-0 flex-1 flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+          <p className="truncate text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground sm:shrink-0">
+            Offline
+          </p>
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+            {trackTitle}
+          </p>
+          <p className="truncate text-[12px] text-muted-foreground sm:shrink-0">
+            Local Convex env missing
+          </p>
+        </div>
+
+        <div className="flex items-end gap-1 text-muted-foreground">
+          <Music2 className="h-4 w-4" />
+        </div>
+      </div>
+
+      <div className="now-playing-widget__progress" aria-hidden>
+        <span style={{ width: payload.status === 'playing' ? '100%' : '0%' }} />
+      </div>
+    </div>
+  )
+}
+
+function NowPlayingLiveWidget() {
   const { trackEvent } = useAnalytics()
   const spotifySnapshot = useQuery(api.spotifyNowPlaying.getPublic)
   const refreshNowPlaying = useAction(api.spotifyNowPlaying.refresh)

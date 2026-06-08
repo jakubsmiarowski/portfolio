@@ -10,6 +10,7 @@
 
 import type * as adminSessions from "../adminSessions.js";
 import type * as analytics from "../analytics.js";
+import type * as devlogPosts from "../devlogPosts.js";
 import type * as lib_adminAuth from "../lib/adminAuth.js";
 import type * as lib_dummyContent from "../lib/dummyContent.js";
 import type * as lib_imageRef from "../lib/imageRef.js";
@@ -32,6 +33,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   adminSessions: typeof adminSessions;
   analytics: typeof analytics;
+  devlogPosts: typeof devlogPosts;
   "lib/adminAuth": typeof lib_adminAuth;
   "lib/dummyContent": typeof lib_dummyContent;
   "lib/imageRef": typeof lib_imageRef;
