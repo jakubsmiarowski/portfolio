@@ -10,7 +10,7 @@ import { LandingHeroSection } from '@/components/landing/landing-hero-section'
 import { LandingProjectsSection } from '@/components/landing/landing-projects-section'
 import { LandingTestimonialsSection } from '@/components/landing/landing-testimonials-section'
 import { Separator } from '@/components/ui/separator'
-import { useAnalytics } from '@/lib/analytics'
+import { getPortfolioSessionId, useAnalytics } from '@/lib/analytics'
 import { getPortfolioPageData, submitContactMessage } from '@/lib/public-content'
 import {
   buildCanonicalLinks,
@@ -27,7 +27,7 @@ import {
 
 export const Route = createFileRoute('/')({
   loader: () => getPortfolioPageData(),
-  head: () => {
+  head: (() => {
     const seo = getHomepageSeo()
 
     return {
@@ -43,7 +43,7 @@ export const Route = createFileRoute('/')({
       ],
       links: buildCanonicalLinks('/'),
     }
-  },
+  }) as never,
   component: PortfolioPage,
 })
 
@@ -161,6 +161,7 @@ function PortfolioPage() {
           senderName: contactState.senderName.trim(),
           senderEmail: contactState.senderEmail.trim(),
           content: contactState.content.trim(),
+          sessionId: getPortfolioSessionId(),
         },
       })
 

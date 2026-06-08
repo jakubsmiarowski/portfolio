@@ -60,9 +60,13 @@ export default defineSchema({
     senderName: v.string(),
     senderEmail: v.string(),
     content: v.string(),
+    sessionId: v.optional(v.string()),
     status: v.union(v.literal('new'), v.literal('read'), v.literal('archived')),
     createdAt: v.number(),
-  }).index('by_createdAt', ['createdAt']),
+  })
+    .index('by_createdAt', ['createdAt'])
+    .index('by_senderEmail_createdAt', ['senderEmail', 'createdAt'])
+    .index('by_sessionId_createdAt', ['sessionId', 'createdAt']),
 
   analyticsEvents: defineTable({
     eventType: v.union(
@@ -82,7 +86,8 @@ export default defineSchema({
   })
     .index('by_createdAt', ['createdAt'])
     .index('by_eventType_createdAt', ['eventType', 'createdAt'])
-    .index('by_projectSlug_createdAt', ['projectSlug', 'createdAt']),
+    .index('by_projectSlug_createdAt', ['projectSlug', 'createdAt'])
+    .index('by_sessionId_createdAt', ['sessionId', 'createdAt']),
 
   siteSettings: defineTable({
     key: v.string(),

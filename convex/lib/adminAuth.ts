@@ -36,7 +36,7 @@ export function getIssueSecret(): string {
   if (typeof process !== 'undefined' && process.env?.ADMIN_ISSUE_SECRET) {
     return process.env.ADMIN_ISSUE_SECRET
   }
-  return 'dev-admin-issue-secret-change-me'
+  throw new Error('ADMIN_ISSUE_SECRET is not configured')
 }
 
 export async function requireAdmin(

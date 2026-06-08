@@ -19,7 +19,7 @@ import {
 
 export const Route = createFileRoute('/devlog/')({
   loader: () => getDevlogPageData(),
-  head: () => ({
+  head: (() => ({
     meta: buildSeoMeta({
       title: `Panteon OS Lab Devlog · ${getSitePersonName()}`,
       description:
@@ -27,7 +27,7 @@ export const Route = createFileRoute('/devlog/')({
       pathname: '/devlog',
     }),
     links: buildCanonicalLinks('/devlog'),
-  }),
+  })) as never,
   component: DevlogPage,
 })
 

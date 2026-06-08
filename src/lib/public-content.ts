@@ -9,6 +9,10 @@ import {
   dummyTestimonials,
 } from '../../convex/lib/dummyContent'
 import {
+  normalizeAnalyticsEvent,
+  normalizeContactMessage,
+} from '../../convex/lib/publicValidation'
+import {
   getPublicConvexUrl,
   isPublicConvexConfigured,
 } from '@/lib/convex-config'
@@ -23,6 +27,7 @@ export type AnalyticsEventType =
   | 'cta_click'
   | 'testimonial_switch'
   | 'contact_submit'
+  | 'wall_submit'
 
 function getConvexUrl() {
   const convexUrl = getPublicConvexUrl()
@@ -135,10 +140,9 @@ export async function fetchPortfolioPageData() {
 }
 
 export async function fetchProjectBySlug(slug: string) {
-  const projects = isPublicConvexConfigured()
-    ? await fetchPublishedProjects()
-    : fetchLocalPortfolioPageData().projects
-  const project = projects.find((item) => item.slug === slug) ?? null
+  const project = isPublicConvexConfigured()
+    ? await createPublicConvexClient().query(api.projects.getPublishedBySlug, { slug })
+    : (fetchLocalPortfolioPageData().projects.find((item) => item.slug === slug) ?? null)
 
   return {
     project,
@@ -175,7 +179,7 @@ export const getPortfolioPageData = createServerFn({ method: 'GET' }).handler(
 )
 
 export const getProjectPageData = createServerFn({ method: 'GET' })
-  .inputValidator((data: { slug: string }) => data)
+  .validator((data: { slug: string }) => data)
   .handler(async ({ data }) => fetchProjectBySlug(data.slug))
 
 export const getDevlogPageData = createServerFn({ method: 'GET' }).handler(
@@ -183,12 +187,17 @@ export const getDevlogPageData = createServerFn({ method: 'GET' }).handler(
 )
 
 export const getDevlogPostPageData = createServerFn({ method: 'GET' })
-  .inputValidator((data: { slug: string }) => data)
+  .validator((data: { slug: string }) => data)
   .handler(async ({ data }) => fetchDevlogPostBySlug(data.slug))
 
 export const submitContactMessage = createServerFn({ method: 'POST' })
-  .inputValidator(
-    (data: { senderName: string; senderEmail: string; content: string }) => data,
+  .validator(
+    (data: {
+      senderName: string
+      senderEmail: string
+      content: string
+      sessionId?: string
+    }) => normalizeContactMessage(data),
   )
   .handler(async ({ data }) => {
     if (!isPublicConvexConfigured()) {
@@ -200,14 +209,14 @@ export const submitContactMessage = createServerFn({ method: 'POST' })
   })
 
 export const trackPortfolioEvent = createServerFn({ method: 'POST' })
-  .inputValidator(
+  .validator(
     (data: {
       eventType: AnalyticsEventType
       path: string
       projectSlug?: string
       sessionId: string
       meta?: Record<string, string | number | boolean>
-    }) => data,
+    }) => normalizeAnalyticsEvent(data),
   )
   .handler(async ({ data }) => {
     if (!isPublicConvexConfigured()) {
@@ -220,4 +229,5 @@ export const trackPortfolioEvent = createServerFn({ method: 'POST' })
 
 export type PortfolioPageData = Awaited<ReturnType<typeof getPortfolioPageData>>
 export type ProjectPageData = Awaited<ReturnType<typeof getProjectPageData>>
+export type DevlogPostPageData = Awaited<ReturnType<typeof getDevlogPostPageData>>
 export type PublishedProject = Project

@@ -7,7 +7,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { formatDevlogDate } from '@/lib/devlog'
-import { getDevlogPostPageData } from '@/lib/public-content'
+import {
+  getDevlogPostPageData,
+  type DevlogPostPageData,
+} from '@/lib/public-content'
 import {
   buildCanonicalLinks,
   buildSeoMeta,
@@ -16,7 +19,10 @@ import {
 
 export const Route = createFileRoute('/devlog/$slug')({
   loader: ({ params }) => getDevlogPostPageData({ data: { slug: params.slug } }),
-  head: ({ loaderData, params }) => {
+  head: (({ loaderData, params }: {
+    loaderData?: DevlogPostPageData
+    params: { slug: string }
+  }) => {
     if (!loaderData?.post) {
       return {
         meta: buildSeoMeta({
@@ -37,12 +43,12 @@ export const Route = createFileRoute('/devlog/$slug')({
       }),
       links: buildCanonicalLinks(`/devlog/${loaderData.post.slug}`),
     }
-  },
+  }) as never,
   component: DevlogPostPage,
 })
 
 function DevlogPostPage() {
-  const { post } = Route.useLoaderData()
+  const { post } = Route.useLoaderData() as DevlogPostPageData
 
   if (!post) {
     return (

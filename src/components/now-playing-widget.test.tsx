@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act } from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { NowPlayingWidget } from '@/components/now-playing-widget'
@@ -24,6 +24,10 @@ vi.mock('@/lib/analytics', () => ({
   }),
 }))
 
+vi.mock('@/lib/convex-config', () => ({
+  isPublicConvexConfigured: () => true,
+}))
+
 describe('NowPlayingWidget', () => {
   let queryValue: unknown
 
@@ -38,6 +42,7 @@ describe('NowPlayingWidget', () => {
   })
 
   afterEach(() => {
+    cleanup()
     vi.useRealTimers()
   })
 
@@ -151,17 +156,16 @@ describe('NowPlayingWidget', () => {
 
     const view = render(<NowPlayingWidget />)
 
-    await waitFor(() => {
-      expect(refreshNowPlayingMock).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Turbo Killer')).toBeTruthy()
+    await act(async () => {
+      await Promise.resolve()
     })
+    expect(refreshNowPlayingMock).toHaveBeenCalledTimes(1)
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(30_000)
     })
-
-    await waitFor(() => {
-      expect(refreshNowPlayingMock).toHaveBeenCalledTimes(2)
-    })
+    expect(refreshNowPlayingMock).toHaveBeenCalledTimes(2)
 
     queryValue = {
       status: 'idle',
@@ -177,7 +181,7 @@ describe('NowPlayingWidget', () => {
     }
     view.rerender(<NowPlayingWidget />)
 
-    await screen.findByText('Idle')
+    expect(screen.getByText('Idle')).toBeTruthy()
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(119_999)
@@ -187,8 +191,6 @@ describe('NowPlayingWidget', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1)
     })
-    await waitFor(() => {
-      expect(refreshNowPlayingMock).toHaveBeenCalledTimes(3)
-    })
+    expect(refreshNowPlayingMock).toHaveBeenCalledTimes(3)
   })
 })

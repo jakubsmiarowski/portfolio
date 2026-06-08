@@ -15,6 +15,7 @@ import type * as lib_adminAuth from "../lib/adminAuth.js";
 import type * as lib_dummyContent from "../lib/dummyContent.js";
 import type * as lib_imageRef from "../lib/imageRef.js";
 import type * as lib_object from "../lib/object.js";
+import type * as lib_publicValidation from "../lib/publicValidation.js";
 import type * as messages from "../messages.js";
 import type * as projects from "../projects.js";
 import type * as seed from "../seed.js";
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   "lib/dummyContent": typeof lib_dummyContent;
   "lib/imageRef": typeof lib_imageRef;
   "lib/object": typeof lib_object;
+  "lib/publicValidation": typeof lib_publicValidation;
   messages: typeof messages;
   projects: typeof projects;
   seed: typeof seed;

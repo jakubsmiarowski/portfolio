@@ -21,6 +21,8 @@ export function ProjectShowcase({ projects }: { projects: ProjectShowcaseItem[] 
   const [isVisible, setIsVisible] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const animationRef = useRef<number | null>(null)
+  const hoveredProject =
+    hoveredIndex === null ? null : (projects[hoveredIndex] ?? null)
 
   useEffect(() => {
     const lerp = (start: number, end: number, factor: number) => {
@@ -87,20 +89,22 @@ export function ProjectShowcase({ projects }: { projects: ProjectShowcaseItem[] 
         }}
       >
         <div className="relative h-[180px] w-[280px] overflow-hidden rounded-xl bg-secondary">
-          {projects.map((project, index) => (
+          {hoveredProject ? (
             <img
-              key={project.title}
-              src={project.image || "/placeholder.svg"}
-              alt={project.title}
+              key={hoveredProject.title}
+              src={hoveredProject.image || "/placeholder.svg"}
+              alt={hoveredProject.title}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full transition-all duration-500 ease-out"
               style={{
-                opacity: hoveredIndex === index ? 1 : 0,
-                scale: hoveredIndex === index ? 1 : 1.1,
-                filter: hoveredIndex === index ? "none" : "blur(10px)",
-                objectFit: project.imageFit,
+                opacity: isVisible ? 1 : 0,
+                scale: isVisible ? 1 : 1.1,
+                filter: isVisible ? "none" : "blur(10px)",
+                objectFit: hoveredProject.imageFit,
               }}
             />
-          ))}
+          ) : null}
           <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
         </div>
       </div>

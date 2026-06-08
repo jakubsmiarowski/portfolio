@@ -11,6 +11,7 @@ const STATUS_VALIDATOR = v.union(
 
 const MAX_PUBLIC_RESULTS = 30
 const DEFAULT_PUBLIC_RESULTS = 24
+const MAX_ADMIN_RESULTS = 200
 const SUBMIT_COOLDOWN_MS = 60 * 1000
 
 function normalizeDisplayName(input: string) {
@@ -123,14 +124,14 @@ export const adminList = query({
         .query('wallEntries')
         .withIndex('by_status_createdAt', (q) => q.eq('status', status))
         .order('desc')
-        .collect()
+        .take(MAX_ADMIN_RESULTS)
     }
 
     return await ctx.db
       .query('wallEntries')
       .withIndex('by_createdAt')
       .order('desc')
-      .collect()
+      .take(MAX_ADMIN_RESULTS)
   },
 })
 

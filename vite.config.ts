@@ -8,7 +8,7 @@ import { fileURLToPath, URL } from 'url'
 import tailwindcss from '@tailwindcss/vite'
 import { cloudflare } from '@cloudflare/vite-plugin'
 
-const config = defineConfig({
+const config = defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -16,10 +16,12 @@ const config = defineConfig({
   },
   plugins: [
     devtools(),
-    cloudflare({
-      configPath: 'wrangler.jsonc',
-      viteEnvironment: { name: 'ssr' },
-    }),
+    mode === 'test'
+      ? undefined
+      : cloudflare({
+          configPath: 'wrangler.jsonc',
+          viteEnvironment: { name: 'ssr' },
+        }),
     // this is the plugin that enables path aliases
     viteTsConfigPaths({
       projects: ['./tsconfig.json'],
@@ -28,6 +30,6 @@ const config = defineConfig({
     tanstackStart(),
     viteReact(),
   ],
-})
+}))
 
 export default config

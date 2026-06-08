@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { useAnalytics } from '@/lib/analytics'
-import { getProjectPageData } from '@/lib/public-content'
+import { getProjectPageData, type ProjectPageData } from '@/lib/public-content'
 import {
   buildCanonicalLinks,
   buildSeoMeta,
@@ -24,7 +24,10 @@ import { normalizeImageReferenceForRender } from '@/lib/image-ref'
 
 export const Route = createFileRoute('/projects/$slug')({
   loader: ({ params }) => getProjectPageData({ data: { slug: params.slug } }),
-  head: ({ loaderData, params }) => {
+  head: (({ loaderData, params }: {
+    loaderData?: ProjectPageData
+    params: { slug: string }
+  }) => {
     if (!loaderData?.project) {
       return {
         meta: buildSeoMeta({
@@ -51,7 +54,7 @@ export const Route = createFileRoute('/projects/$slug')({
       ],
       links: buildCanonicalLinks(`/projects/${loaderData.project.slug}`),
     }
-  },
+  }) as never,
   component: ProjectPage,
 })
 
@@ -92,7 +95,7 @@ function toFeatureCards(project: Project): CardHoverEffectItem[] {
 }
 
 function ProjectPage() {
-  const { project } = Route.useLoaderData()
+  const { project } = Route.useLoaderData() as ProjectPageData
   const { trackEvent } = useAnalytics()
 
   useEffect(() => {
@@ -275,6 +278,8 @@ function ProjectPage() {
                 <img
                   src={detailImageUrl}
                   alt={project.title}
+                  loading="lazy"
+                  decoding="async"
                   className="block h-[260px] w-full object-cover sm:h-[300px]"
                 />
               </div>

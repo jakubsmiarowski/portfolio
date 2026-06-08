@@ -39,7 +39,7 @@ function getConvexUrl() {
 }
 
 function getIssueSecret() {
-  return process.env.ADMIN_ISSUE_SECRET || 'dev-admin-issue-secret-change-me'
+  return process.env.ADMIN_ISSUE_SECRET?.trim() || ''
 }
 
 function createAdminToken() {
@@ -75,6 +75,11 @@ export const issueAdminToken = createServerFn({ method: 'GET' }).handler(
       return { ok: false, reason: 'misconfigured' }
     }
 
+    const issueSecret = getIssueSecret()
+    if (!issueSecret) {
+      return { ok: false, reason: 'misconfigured' }
+    }
+
     const request = getRequest()
     const sessionData = await auth.api.getSession({ headers: request.headers })
     const email = getSessionEmail(sessionData)
@@ -94,7 +99,7 @@ export const issueAdminToken = createServerFn({ method: 'GET' }).handler(
       ownerEmail: email,
       rawToken: token,
       expiresAt,
-      issueSecret: getIssueSecret(),
+      issueSecret,
     })
 
     return {
@@ -120,14 +125,15 @@ export const revokeAdminToken = createServerFn({ method: 'POST' }).handler(
     }
 
     const convexUrl = getConvexUrl()
-    if (!convexUrl) {
+    const issueSecret = getIssueSecret()
+    if (!convexUrl || !issueSecret) {
       return { ok: false }
     }
 
     const client = new ConvexHttpClient(convexUrl)
     await client.mutation(api.adminSessions.revokeByOwner, {
       ownerEmail: email,
-      issueSecret: getIssueSecret(),
+      issueSecret,
     })
 
     return { ok: true }

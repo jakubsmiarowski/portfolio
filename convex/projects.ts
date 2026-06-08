@@ -10,6 +10,7 @@ type ProjectImageFit = 'cover' | 'contain'
 
 const MIN_PROJECT_YEAR = 1990
 const PROJECT_YEAR_PATTERN = /^(\d{4})(?:\s*-\s*(\d{4}))?$/
+const MAX_ADMIN_PROJECTS = 200
 
 function normalizeOptionalString(value: string | undefined) {
   if (value === undefined) {
@@ -86,12 +87,34 @@ export const listPublished = query({
   },
 })
 
+export const getPublishedBySlug = query({
+  args: {
+    slug: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const project = await ctx.db
+      .query('projects')
+      .withIndex('by_slug', (q) => q.eq('slug', args.slug))
+      .first()
+
+    if (!project || project.status !== 'published') {
+      return null
+    }
+
+    return project
+  },
+})
+
 export const adminList = query({
   args: adminTokenArg,
   handler: async (ctx, args) => {
     await requireAdmin(ctx, args.adminToken)
 
-    return await ctx.db.query('projects').withIndex('by_order').order('asc').collect()
+    return await ctx.db
+      .query('projects')
+      .withIndex('by_order')
+      .order('asc')
+      .take(MAX_ADMIN_PROJECTS)
   },
 })
 

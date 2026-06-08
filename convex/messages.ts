@@ -2,20 +2,48 @@ import { mutation, query } from './_generated/server'
 import { v } from 'convex/values'
 
 import { adminTokenArg, requireAdmin } from './lib/adminAuth'
+import { normalizeContactMessage } from './lib/publicValidation'
+
+const SUBMIT_COOLDOWN_MS = 60 * 1000
+const MAX_ADMIN_MESSAGES = 200
 
 export const submit = mutation({
   args: {
     senderName: v.string(),
     senderEmail: v.string(),
     content: v.string(),
+    sessionId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const payload = normalizeContactMessage(args)
+    const now = Date.now()
+    const previous = payload.sessionId
+      ? await ctx.db
+          .query('messages')
+          .withIndex('by_sessionId_createdAt', (q) =>
+            q.eq('sessionId', payload.sessionId),
+          )
+          .order('desc')
+          .first()
+      : await ctx.db
+          .query('messages')
+          .withIndex('by_senderEmail_createdAt', (q) =>
+            q.eq('senderEmail', payload.senderEmail),
+          )
+          .order('desc')
+          .first()
+
+    if (previous && now - previous.createdAt < SUBMIT_COOLDOWN_MS) {
+      throw new Error('Please wait before sending another message.')
+    }
+
     return await ctx.db.insert('messages', {
-      senderName: args.senderName,
-      senderEmail: args.senderEmail,
-      content: args.content,
+      senderName: payload.senderName,
+      senderEmail: payload.senderEmail,
+      content: payload.content,
+      sessionId: payload.sessionId,
       status: 'new',
-      createdAt: Date.now(),
+      createdAt: now,
     })
   },
 })
@@ -29,7 +57,7 @@ export const adminList = query({
       .query('messages')
       .withIndex('by_createdAt')
       .order('desc')
-      .collect()
+      .take(MAX_ADMIN_MESSAGES)
   },
 })
 

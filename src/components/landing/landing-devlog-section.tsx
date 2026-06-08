@@ -101,16 +101,20 @@ export function LandingDevlogSection({ posts }: LandingDevlogSectionProps) {
             }}
           >
             <div className="relative h-[180px] w-[280px] overflow-hidden rounded-xl bg-secondary">
-              <img
-                src={DEVLOG_PREVIEW_IMAGE}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out"
-                style={{
-                  scale: isPreviewVisible ? 1 : 1.1,
-                  filter: isPreviewVisible ? 'none' : 'blur(10px)',
-                }}
-                aria-hidden
-              />
+              {isPreviewVisible ? (
+                <img
+                  src={DEVLOG_PREVIEW_IMAGE}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out"
+                  style={{
+                    scale: isPreviewVisible ? 1 : 1.1,
+                    filter: isPreviewVisible ? 'none' : 'blur(10px)',
+                  }}
+                  aria-hidden
+                />
+              ) : null}
               <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
             </div>
           </div>

@@ -22,18 +22,10 @@ type BodySectionInput = {
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const MAX_ADMIN_POSTS = 200
 
 function normalizeString(value: string) {
   return value.trim().replace(/\s+/g, ' ')
-}
-
-function normalizeOptionalString(value: string | undefined) {
-  if (value === undefined) {
-    return undefined
-  }
-
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : undefined
 }
 
 function normalizeStringList(values: string[]) {
@@ -127,7 +119,11 @@ export const adminList = query({
   args: adminTokenArg,
   handler: async (ctx, args) => {
     await requireAdmin(ctx, args.adminToken)
-    return await ctx.db.query('devlogPosts').withIndex('by_order').order('asc').collect()
+    return await ctx.db
+      .query('devlogPosts')
+      .withIndex('by_order')
+      .order('asc')
+      .take(MAX_ADMIN_POSTS)
   },
 })
 

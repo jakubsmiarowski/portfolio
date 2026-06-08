@@ -20,12 +20,12 @@ import { isPublicConvexConfigured } from '@/lib/convex-config'
 import { buildNoIndexMeta } from '@/lib/seo'
 
 export const Route = createFileRoute('/admin')({
-  head: () => ({
+  head: (() => ({
     meta: buildNoIndexMeta(
       'Portfolio Admin · Kuba Śmiarowski',
       'Private admin panel for portfolio content management.',
     ),
-  }),
+  })) as never,
   headers: () => ({
     'X-Robots-Tag': 'noindex, nofollow',
   }),

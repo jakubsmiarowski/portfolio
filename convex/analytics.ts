@@ -3,6 +3,7 @@ import type { Doc } from './_generated/dataModel'
 import { v } from 'convex/values'
 
 import { adminTokenArg, requireAdmin } from './lib/adminAuth'
+import { normalizeAnalyticsEvent } from './lib/publicValidation'
 
 type AnalyticsEventDoc = Doc<'analyticsEvents'>
 type TimeseriesRow = {
@@ -11,6 +12,9 @@ type TimeseriesRow = {
   projectInteractions: number
   contactSubmits: number
 }
+
+const TRACK_COOLDOWN_MS = 1_000
+const MAX_ADMIN_ANALYTICS_EVENTS = 5_000
 
 const eventTypeValidator = v.union(
   v.literal('page_view'),
@@ -65,13 +69,27 @@ export const track = mutation({
     meta: v.optional(v.record(v.string(), v.union(v.string(), v.number(), v.boolean()))),
   },
   handler: async (ctx, args) => {
+    const payload = normalizeAnalyticsEvent(args)
+    const now = Date.now()
+    const previous = await ctx.db
+      .query('analyticsEvents')
+      .withIndex('by_sessionId_createdAt', (q) =>
+        q.eq('sessionId', payload.sessionId),
+      )
+      .order('desc')
+      .first()
+
+    if (previous && now - previous.createdAt < TRACK_COOLDOWN_MS) {
+      return { success: true, throttled: true }
+    }
+
     await ctx.db.insert('analyticsEvents', {
-      eventType: args.eventType,
-      path: args.path,
-      projectSlug: args.projectSlug,
-      sessionId: args.sessionId,
-      meta: args.meta,
-      createdAt: Date.now(),
+      eventType: payload.eventType,
+      path: payload.path,
+      projectSlug: payload.projectSlug,
+      sessionId: payload.sessionId,
+      meta: payload.meta,
+      createdAt: now,
     })
 
     return { success: true }
@@ -88,7 +106,7 @@ export const adminOverview = query({
     const events = await ctx.db
       .query('analyticsEvents')
       .withIndex('by_createdAt', (q) => q.gte('createdAt', thirtyDaysAgo))
-      .collect()
+      .take(MAX_ADMIN_ANALYTICS_EVENTS)
 
     return {
       last7Days: aggregateWindow(events, 7),
@@ -115,7 +133,7 @@ export const adminTimeseries = query({
     const events = await ctx.db
       .query('analyticsEvents')
       .withIndex('by_createdAt', (q) => q.gte('createdAt', cutoff))
-      .collect()
+      .take(MAX_ADMIN_ANALYTICS_EVENTS)
 
     const byDay = new Map<string, TimeseriesRow>()
     for (const event of events) {
@@ -164,7 +182,7 @@ export const adminTopProjects = query({
     const events = await ctx.db
       .query('analyticsEvents')
       .withIndex('by_createdAt', (q) => q.gte('createdAt', cutoff))
-      .collect()
+      .take(MAX_ADMIN_ANALYTICS_EVENTS)
 
     const projectMap = new Map<
       string,
