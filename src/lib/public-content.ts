@@ -140,12 +140,25 @@ export async function fetchPortfolioPageData() {
 }
 
 export async function fetchProjectBySlug(slug: string) {
-  const project = isPublicConvexConfigured()
-    ? await createPublicConvexClient().query(api.projects.getPublishedBySlug, { slug })
-    : (fetchLocalPortfolioPageData().projects.find((item) => item.slug === slug) ?? null)
+  if (!isPublicConvexConfigured()) {
+    return {
+      project:
+        fetchLocalPortfolioPageData().projects.find((item) => item.slug === slug) ??
+        null,
+    }
+  }
 
-  return {
-    project,
+  const client = createPublicConvexClient()
+  try {
+    return {
+      project: await client.query(api.projects.getPublishedBySlug, { slug }),
+    }
+  } catch {
+    return {
+      project:
+        (await fetchPublishedProjects(client)).find((item) => item.slug === slug) ??
+        null,
+    }
   }
 }
 
