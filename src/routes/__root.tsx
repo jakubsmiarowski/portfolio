@@ -7,11 +7,18 @@ import {
 
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/theme-provider'
+import { getPublicConvexUrl } from '@/lib/convex-config'
 import { getSitePersonName } from '@/lib/seo'
 
 import ConvexProvider from '../integrations/convex/provider'
 
 import appCss from '../styles.css?url'
+
+function serializePublicEnv() {
+  return JSON.stringify({
+    VITE_CONVEX_URL: getPublicConvexUrl(),
+  }).replace(/</g, '\\u003c')
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -68,6 +75,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.__PUBLIC_ENV__=${serializePublicEnv()};`,
+          }}
+        />
         <ThemeProvider>
           <ConvexProvider>
             {children}
